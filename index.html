@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel for Managers — Streamlit-Style HRM & Pharma Analytics Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Rich Interactive Visuals -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS for Excel (.xlsx / .xls / .csv) Import & Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- QRCode.js for Conference Instant Scan Modal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-active {
+            border-bottom: 3px solid #ff4b4b;
+            color: #0f172a;
+            font-weight: 700;
+            background-color: #fff1f2;
+        }
+        .streamlit-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+        }
+        .dropzone-active {
+            border-color: #ff4b4b !important;
+            background-color: #fff1f2 !important;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.7; }
+        }
+        .live-dot {
+            animation: pulse-dot 2s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-rose-100 selection:text-rose-900">
+
+    <!-- Top Executive & Conference Navigation Bar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md border-b border-slate-800">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Title & Live Badge -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer" title="Toggle Data Sidebar">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 via-orange-500 to-amber-500 flex items-center justify-center shadow-lg shrink-0">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Excel for Managers Studio</h1>
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+                            Live Public App • QR Ready
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">SVKM's NMIMS SPPSPTM • HRM & Pharma Analytics Engine (Units 1–5)</p>
+                </div>
+            </div>
+
+            <!-- Action Toolbar: YouTube Tutorial, Export & Conference QR Scan -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <button onclick="openVideoModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 transition cursor-pointer">
+                    <svg class="w-4 h-4 text-rose-500" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    <span class="hidden md:inline">Workflow Video</span>
+                </button>
+                <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                    <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span class="hidden md:inline">Export .XLSX</span>
+                </button>
+                <button onclick="openQRModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white shadow-md transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                    <span>Conference QR Scan</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Non-blocking Toast Feedback -->
+    <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden transform transition-all duration-300">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 text-xs sm:text-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="toastMessage">Dataset transformed successfully.</span>
+        </div>
+    </div>
+
+    <!-- STREAMLIT-STYLE SPLIT LAYOUT: LEFT CONTROL SIDEBAR + MAIN VISUALIZATION CANVAS -->
+    <div class="flex-1 max-w-[1600px] w-full mx-auto flex flex-col lg:flex-row">
+
+        <!-- ===================================================================== -->
+        <!-- LEFT SIDEBAR: st.sidebar ARCHITECTURE (FEED DATA & COLUMN EXPLORER)   -->
+        <!-- ===================================================================== -->
+        <aside id="streamlitSidebar" class="w-full lg:w-96 bg-slate-100/90 border-b lg:border-b-0 lg:border-r border-slate-200 p-4 sm:p-5 space-y-5 shrink-0">
+            
+            <!-- STEP 1: DESIGNATED DATA INPUT BOX (st.file_uploader + Paste Box) -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-rose-500 text-white text-[10px] font-bold uppercase tracking-wider">Step 1</span>
+                        <h2 class="text-sm font-extrabold text-slate-900">Feed Data (Designated Box)</h2>
+                    </div>
+                    <span id="rowCountBadge" class="text-[11px] font-mono font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">0 rows</span>
+                </div>
+
+                <!-- Instant MBA Sample Datasets -->
+                <div class="space-y-1.5">
+                    <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Quick-Load Case Datasets:</label>
+                    <div class="grid grid-cols-1 gap-1.5">
+                        <button onclick="loadPreset('hrm')" id="btnPresetHRM" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition flex items-center justify-between cursor-pointer">
+                            <span>📊 HRM Field Force & Attrition</span>
+                            <span class="text-[10px] font-mono bg-white px-1.5 py-0.5 rounded border border-rose-200">12 rows</span>
+                        </button>
+                        <button onclick="loadPreset('ims')" id="btnPresetIMS" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition flex items-center justify-between cursor-pointer">
+                            <span>💊 Pharma IMS Market Audit</span>
+                            <span class="text-[10px] font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">12 rows</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Drag & Drop CSV / Excel File Uploader (Streamlit st.file_uploader style) -->
+                <div id="dropZone" onclick="document.getElementById('fileUploadInput').click()" class="border-2 border-dashed border-slate-300 hover:border-rose-400 rounded-xl p-3.5 text-center bg-slate-50/70 hover:bg-rose-50/30 transition cursor-pointer">
+                    <svg class="w-6 h-6 mx-auto text-slate-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    <p class="text-xs font-semibold text-slate-700">Drag & drop CSV or Excel file</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Supports .CSV, .XLSX, .XLS (Max 50MB)</p>
+                    <input type="file" id="fileUploadInput" accept=".csv,.xlsx,.xls" class="hidden" onchange="handleFileUpload(event)">
+                </div>
+
+                <!-- Designated Raw Data Text Box -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label for="rawDataBox" class="text-[11px] font-semibold text-slate-600">Or Paste Raw Table Data:</label>
+                        <button onclick="clearInputBox()" class="text-[11px] text-slate-400 hover:text-rose-600 font-medium cursor-pointer">Clear</button>
+                    </div>
+                    <textarea id="rawDataBox" rows="4" placeholder="Paste CSV or Excel copied cells here..." class="w-full rounded-xl border border-slate-300 bg-slate-50 p-2.5 text-[11px] font-mono text-slate-800 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none transition"></textarea>
+                </div>
+
+                <button onclick="ingestFromTextBox()" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Analyze & Transform Data</span>
+                    <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </button>
+            </div>
+
+            <!-- STEP 2: SMART COLUMN EXPLORER (st.selectbox Auto-Detect Histogram vs Bar Chart) -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-wider">Step 2</span>
+                        <h2 class="text-sm font-extrabold text-slate-900">Smart Column Explorer</h2>
+                    </div>
+                    <span id="detectedDtypeBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800">NUMERIC</span>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                    Mirrors Python's <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-800">is_numeric_dtype()</code> logic: automatically renders a <strong>Distribution Histogram</strong> for numbers or a <strong>Frequency Bar Chart</strong> for categories.
+                </p>
+
+                <div>
+                    <label for="smartColumnSelect" class="block text-xs font-semibold text-slate-700 mb-1">Select Column to Visualize:</label>
+                    <select id="smartColumnSelect" onchange="renderSmartColumnChart()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"></select>
+                </div>
+
+                <!-- Column Mini-Telemetry -->
+                <div id="smartColStatsStrip" class="grid grid-cols-2 gap-2 pt-1">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Syllabus Alignment Pill Card -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 border border-slate-700 space-y-2">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">NMIMS MBA Syllabus Coverage</div>
+                <div class="text-xs text-slate-300 space-y-1">
+                    <div class="flex justify-between"><span>Unit 1–2: Hygiene & Formatting</span><span class="text-emerald-400 font-mono">Active</span></div>
+                    <div class="flex justify-between"><span>Unit 3: VLOOKUP & SUMIFS</span><span class="text-emerald-400 font-mono">Active</span></div>
+                    <div class="flex justify-between"><span>Unit 4: Stats, CAGR & Watch</span><span class="text-emerald-400 font-mono">Active</span></div>
+                    <div class="flex justify-between"><span>Unit 5: Pivot, Slicers & Charts</span><span class="text-emerald-400 font-mono">Active</span></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ===================================================================== -->
+        <!-- RIGHT MAIN CANVAS: EXECUTIVE INSIGHTS, MULTI-CHARTS & SYLLABUS TABS   -->
+        <!-- ===================================================================== -->
+        <main class="flex-1 p-4 sm:p-6 space-y-6 overflow-x-hidden">
+
+            <!-- TOP EXECUTIVE KPI RIBBON + AUTOMATED MANAGERIAL INSIGHTS -->
+            <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                <!-- 4 Executive KPI Cards (7 Cols) -->
+                <div id="executiveKpiGrid" class="xl:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                    <!-- Dynamically populated KPI cards -->
+                </div>
+
+                <!-- Plain-English Managerial Insight Box (5 Cols) -->
+                <div class="xl:col-span-5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-2xl p-4 shadow-sm border border-slate-700 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                            Automated Executive Brief
+                        </span>
+                        <span id="activeDatasetTag" class="text-[11px] font-mono text-slate-400">HRM Dataset</span>
+                    </div>
+                    <div id="executiveInsightsList" class="space-y-1.5 text-xs text-slate-200">
+                        <!-- Dynamically populated managerial takeaways -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- INTERACTIVE SLICER BAR (UNIT 5) -->
+            <section class="streamlit-card p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
+                        <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                        Unit 5 Table Slicer:
+                    </span>
+                    <span id="slicerFieldLabel" class="text-xs text-slate-500 font-mono"></span>
+                    <div id="slicerContainer" class="flex flex-wrap gap-1.5 ml-1"></div>
+                </div>
+                <button onclick="resetSlicer()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Reset Filter</button>
+            </section>
+
+            <!-- SYLLABUS MODULE TABS -->
+            <section class="streamlit-card overflow-hidden">
+                <div class="border-b border-slate-200 bg-slate-50/90 px-2 sm:px-4 flex overflow-x-auto">
+                    <button onclick="switchTab('tab-visuals')" id="btn-tab-visuals" class="tab-active px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition cursor-pointer flex items-center gap-2">
+                        <span class="px-1.5 py-0.5 rounded bg-rose-500 text-white text-[10px] font-bold">UNIT 5</span>
+                        <span>Visual Analytics, Auto-Histogram & Pivot</span>
+                    </button>
+                    <button onclick="switchTab('tab-unit3')" id="btn-tab-unit3" class="px-4 py-3.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center gap-2">
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">UNIT 3</span>
+                        <span>VLOOKUP, INDEX-MATCH & SUMIFS</span>
+                    </button>
+                    <button onclick="switchTab('tab-unit4')" id="btn-tab-unit4" class="px-4 py-3.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center gap-2">
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">UNIT 4</span>
+                        <span>Statistics, CAGR & Watch Window</span>
+                    </button>
+                    <button onclick="switchTab('tab-unit12')" id="btn-tab-unit12" class="px-4 py-3.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center gap-2">
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">UNITS 1–2</span>
+                        <span>Interactive Grid & Conditional Formatting</span>
+                    </button>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 1: UNIT 5 VISUAL ANALYTICS, AUTO-HISTOGRAM & PIVOT    -->
+                <!-- ========================================================= -->
+                <div id="tab-visuals" class="p-5 space-y-6">
+                    <!-- Row 1 of Visuals: Smart Auto-Chart (Left) + Clustered Comparison Chart (Right) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Chart 1: Smart Column Explorer Output (Mirrors YouTube Video's Auto-Chart) -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div>
+                                    <span id="smartChartBadge" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold uppercase">Auto-Detected Distribution</span>
+                                    <h3 id="smartChartTitle" class="text-sm sm:text-base font-bold text-slate-900 mt-1">Distribution of Actual Revenue</h3>
+                                    <p id="smartChartSubtitle" class="text-xs text-slate-500">Select any column in the left sidebar to switch dynamically</p>
+                                </div>
+                            </div>
+                            <div class="relative h-64 w-full">
+                                <canvas id="smartExplorerChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: Clustered Bar Comparison -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div>
+                                    <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 text-[10px] font-bold uppercase">Unit 5 Clustered Bar</span>
+                                    <h3 id="mainChartTitle" class="text-sm sm:text-base font-bold text-slate-900 mt-1">Benchmark vs. Actual Performance</h3>
+                                    <p class="text-xs text-slate-500">Grouped managerial comparison across active slicer cohort</p>
+                                </div>
+                            </div>
+                            <div class="relative h-64 w-full">
+                                <canvas id="primaryBarChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2 of Visuals: Correlation Scatter Plot (Left) + Portfolio Share Doughnut (Right) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Chart 3: Multivariate Scatter Correlation (2 Cols) -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <div>
+                                    <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold uppercase">Bivariate Correlation</span>
+                                    <h3 id="scatterChartTitle" class="text-sm sm:text-base font-bold text-slate-900 mt-1">Driver vs. Outcome Relationship</h3>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-xs">
+                                    <select id="scatterXSelect" onchange="renderScatterChart()" class="rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-medium"></select>
+                                    <span class="text-slate-400">vs</span>
+                                    <select id="scatterYSelect" onchange="renderScatterChart()" class="rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-medium"></select>
+                                </div>
+                            </div>
+                            <div class="relative h-60 w-full">
+                                <canvas id="correlationScatterChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 4: Doughnut Share Breakdown (1 Col) -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                            <div class="mb-3">
+                                <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-bold uppercase">Composition Share</span>
+                                <h3 id="doughnutChartTitle" class="text-sm sm:text-base font-bold text-slate-900 mt-1">Segment Contribution</h3>
+                            </div>
+                            <div class="relative h-60 w-full">
+                                <canvas id="shareDoughnutChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Pivot Table Builder + Sparklines (Unit 5) -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                                    <span>Dynamic Pivot Table & Inline Sparklines</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">UNIT 5 PIVOT</span>
+                                </h3>
+                                <p class="text-xs text-slate-500">Summarize any categorical dimension by SUM, AVERAGE, COUNT, or MAX.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select id="pivotRowSelect" onchange="renderPivotTable()" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none"></select>
+                                <select id="pivotValSelect" onchange="renderPivotTable()" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none"></select>
+                                <select id="pivotAggSelect" onchange="renderPivotTable()" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none">
+                                    <option value="SUM">SUM</option>
+                                    <option value="AVERAGE">AVERAGE</option>
+                                    <option value="COUNT">COUNT</option>
+                                    <option value="MAX">MAX</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr id="pivotTableHead" class="bg-slate-900 text-white"></tr>
+                                </thead>
+                                <tbody id="pivotTableBody" class="divide-y divide-slate-200"></tbody>
+                                <tfoot id="pivotTableFoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 2: UNIT 3 - VLOOKUP, INDEX-MATCH & CONDITIONAL LOGIC  -->
+                <!-- ========================================================= -->
+                <div id="tab-unit3" class="p-5 space-y-6 hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- VLOOKUP & INDEX-MATCH Simulator -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Unit 3 • Exact Match Lookup</span>
+                                    <h3 class="text-base font-bold text-slate-900">VLOOKUP & INDEX-MATCH Box</h3>
+                                </div>
+                                <span class="px-2 py-1 rounded bg-white border border-slate-200 text-xs font-mono text-slate-600">FALSE / 0</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">1. Lookup Key (ID)</label>
+                                    <select id="lookupKeySelect" onchange="runLookupEngine()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 outline-none"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">2. Return Column Index</label>
+                                    <select id="lookupReturnColSelect" onchange="runLookupEngine()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 outline-none"></select>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl text-xs font-mono space-y-1.5 overflow-x-auto">
+                                <div class="text-slate-400 text-[10px] uppercase">Live Excel Formula Equivalents:</div>
+                                <div id="vlookupFormulaText">=IFERROR(VLOOKUP("EMP-101", A2:J13, 3, FALSE), "Not Found")</div>
+                                <div id="indexMatchFormulaText" class="text-sky-300">=INDEX(C2:C13, MATCH("EMP-101", A2:A13, 0))</div>
+                            </div>
+
+                            <div class="bg-white rounded-xl p-4 border-2 border-rose-500/30 shadow-sm flex items-center justify-between">
+                                <div>
+                                    <div class="text-xs text-slate-500 font-medium">Designated Lookup Result</div>
+                                    <div id="lookupResultValue" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">—</div>
+                                </div>
+                                <div id="lookupStatusBadge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                                    Match Found
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SUMIFS, AVERAGEIFS & COUNTIFS Builder -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Unit 3 • Multi-Criteria Aggregation</span>
+                                    <h3 class="text-base font-bold text-slate-900">SUMIFS, AVERAGEIFS & COUNTIFS</h3>
+                                </div>
+                                <span class="px-2 py-1 rounded bg-white border border-slate-200 text-xs font-mono text-slate-600">Dynamic Range</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Criteria Column</label>
+                                    <select id="condColSelect" onchange="populateCondValues()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-800 outline-none"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Criteria Value</label>
+                                    <select id="condValSelect" onchange="runConditionalEngine()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-800 outline-none"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Target Metric</label>
+                                    <select id="condTargetSelect" onchange="runConditionalEngine()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-800 outline-none"></select>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 text-amber-300 p-3.5 rounded-xl text-xs font-mono overflow-x-auto">
+                                <div class="text-slate-400 text-[10px] uppercase mb-1">Live Excel Syntax:</div>
+                                <div id="sumifsFormulaText">=SUMIFS(G2:G13, C2:C13, "West")</div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                                    <div class="text-[11px] font-semibold text-slate-500">SUMIFS</div>
+                                    <div id="sumifsResult" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">0</div>
+                                </div>
+                                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                                    <div class="text-[11px] font-semibold text-slate-500">AVERAGEIFS</div>
+                                    <div id="averageifsResult" class="text-base sm:text-lg font-extrabold text-teal-700 mt-0.5">0</div>
+                                </div>
+                                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                                    <div class="text-[11px] font-semibold text-slate-500">COUNTIFS</div>
+                                    <div id="countifsResult" class="text-base sm:text-lg font-extrabold text-indigo-700 mt-0.5">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 3: UNIT 4 - STATS, CAGR & WATCH WINDOW                -->
+                <!-- ========================================================= -->
+                <div id="tab-unit4" class="p-5 space-y-6 hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Statistical Matrix (7 Cols) -->
+                        <div class="lg:col-span-7 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-3">
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Unit 4 • Descriptive Statistics</span>
+                                    <h3 class="text-base font-bold text-slate-900">Statistical Formula Summary Matrix</h3>
+                                </div>
+                                <span class="text-xs text-slate-500 font-mono">AVERAGE • MEDIAN • STDEV.S</span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                            <th class="py-2.5 px-3 font-bold">Numeric Variable</th>
+                                            <th class="py-2.5 px-3 font-bold">Mean</th>
+                                            <th class="py-2.5 px-3 font-bold">Median</th>
+                                            <th class="py-2.5 px-3 font-bold">Std Dev (STDEV.S)</th>
+                                            <th class="py-2.5 px-3 font-bold">Min</th>
+                                            <th class="py-2.5 px-3 font-bold">Max</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="statsTableBody" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Financial CAGR & Live Watch Window (5 Cols) -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-sm font-bold text-slate-900">Financial CAGR Calculator (Unit 4)</h3>
+                                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold">=(End/Start)^(1/n)-1</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Start Value</label>
+                                        <input type="number" id="cagrStart" value="120000" oninput="calculateCAGR()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">End Value</label>
+                                        <input type="number" id="cagrEnd" value="185000" oninput="calculateCAGR()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Years (n)</label>
+                                        <input type="number" id="cagrYears" value="3" min="1" oninput="calculateCAGR()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono">
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-between">
+                                    <span class="text-xs font-medium text-slate-600">Compound Annual Growth Rate:</span>
+                                    <span id="cagrOutput" class="text-lg font-extrabold text-teal-600 font-mono">15.52%</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 text-white rounded-2xl p-4 border border-slate-700 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Excel Watch Window (Live)</span>
+                                    <span class="text-[10px] text-slate-400">Formula Precedents</span>
+                                </div>
+                                <div id="watchWindowList" class="space-y-1.5 text-xs font-mono"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 4: UNITS 1-2 - EDITABLE GRID & CONDITIONAL FORMATTING -->
+                <!-- ========================================================= -->
+                <div id="tab-unit12" class="p-5 space-y-4 hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-bold text-slate-700 mr-1">Unit 4 Text Hygiene:</span>
+                            <button onclick="applyTextHygiene('TRIM')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-xs font-mono font-semibold text-slate-700 border border-slate-300 transition cursor-pointer">=TRIM()</button>
+                            <button onclick="applyTextHygiene('PROPER')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-xs font-mono font-semibold text-slate-700 border border-slate-300 transition cursor-pointer">=PROPER()</button>
+                            <button onclick="applyTextHygiene('UPPER')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-xs font-mono font-semibold text-slate-700 border border-slate-300 transition cursor-pointer">=UPPER()</button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-700">Conditional Formatting:</span>
+                            <select id="condFormatMode" onchange="renderEditableGrid()" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none">
+                                <option value="heatmap">Color Scale & Icon Sets (Auto)</option>
+                                <option value="topbottom">Highlight Top / Bottom 20%</option>
+                                <option value="none">None (Standard Grid)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-slate-500">
+                        💡 <strong>Inline Cell Editing (Unit 1):</strong> Click any cell below to edit values directly. All charts, histograms, pivot tables, and formulas recalculate immediately.
+                    </p>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-96">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead id="editableGridHead" class="bg-slate-900 text-white sticky top-0 z-10"></thead>
+                            <tbody id="editableGridBody" class="divide-y divide-slate-200 bg-white"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: EMBEDDED YOUTUBE WORKFLOW REFERENCE TUTORIAL (YOfXlHKbBYQ)   -->
+    <!-- ===================================================================== -->
+    <div id="videoModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                    <h3 class="text-sm sm:text-base font-bold">CSV-to-Chart Transformation & Deployment Reference</h3>
+                </div>
+                <button onclick="closeVideoModal()" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="aspect-video w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-200 shadow-inner">
+                    <iframe id="youtubePlayerFrame" class="w-full h-full" src="" title="Streamlit Data Visualization Workflow" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                    <span><strong>Architecture Parity:</strong> Your webtool implements this exact upload $\rightarrow$ auto-detect dtype $\rightarrow$ interactive chart pipeline natively in the browser without requiring a Python server.</span>
+                    <a href="https://www.youtube.com/watch?v=YOfXlHKbBYQ" target="_blank" rel="noopener" class="text-rose-600 font-bold hover:underline">Open on YouTube ↗</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: CONFERENCE QR CODE SCANNER MODAL                            -->
+    <!-- ===================================================================== -->
+    <div id="qrModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 relative">
+            <button onclick="closeQRModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+
+            <div class="text-center space-y-1">
+                <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold uppercase tracking-wider">Conference Live Demo</span>
+                <h3 class="text-lg font-extrabold text-slate-900">Examiner Instant QR Access</h3>
+                <p class="text-xs text-slate-500">Scan with any smartphone camera to feed data and view live visualizations.</p>
+            </div>
+
+            <div class="flex justify-center py-2">
+                <div id="qrcodeContainer" class="p-4 bg-white border-2 border-slate-200 rounded-2xl shadow-inner"></div>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-700">Hosted App URL (Auto-detected or paste public link):</label>
+                <div class="flex gap-2">
+                    <input type="text" id="qrUrlInput" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono text-slate-700 bg-slate-50 focus:border-rose-500 outline-none" placeholder="https://your-app.netlify.app">
+                    <button onclick="regenerateQR()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer">Update QR</button>
+                </div>
+                <p id="localFileHint" class="text-[11px] text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200 hidden">
+                    <strong>Tip for Conference Presentation:</strong> Deploy this single HTML file via <strong>Netlify Drop</strong> or <strong>GitHub Pages</strong> and paste the HTTPS link above so examiners can scan it from their phones!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // =========================================================================
+        // 1. PRE-BUILT MBA DATASETS (HRM FIELD FORCE & PHARMA IMS MARKET AUDIT)
+        // =========================================================================
+        const PRESET_DATASETS = {
+            hrm: {
+                label: "HRM Field Force & Attrition",
+                csv: `Emp_ID,Employee_Name,Region,Role,Base_Salary,Sales_Target,Actual_Revenue,Attrition_Risk,Appraisal_Rating,Training_Hours
+EMP-101,Aarav Sharma,West,Area Manager,95000,450000,492000,18,4.6,34
+EMP-102,Priya Nair,South,Medical Rep,52000,240000,268000,22,4.4,28
+EMP-103,Rohan Deshmukh,West,Medical Rep,50000,240000,195000,76,2.8,12
+EMP-104,Sneha Kulkarni,North,R&D Analyst,84000,300000,315000,15,4.7,42
+EMP-105,Vikram Joshi,East,Area Manager,92000,420000,388000,64,3.1,16
+EMP-106,Ananya Iyer,South,Medical Rep,54000,250000,289000,14,4.8,36
+EMP-107,Kabir Mehta,North,Medical Rep,51000,240000,210000,71,2.9,14
+EMP-108,Meera Krishnan,West,R&D Analyst,88000,320000,356000,12,4.9,45
+EMP-109,Siddharth Rao,East,Medical Rep,49000,220000,231000,35,3.8,24
+EMP-110,Divya Menon,South,Area Manager,96000,460000,510000,11,4.9,38
+EMP-111,Arjun Verma,North,Medical Rep,53000,245000,252000,29,4.0,26
+EMP-112,Neha Kapoor,West,Medical Rep,51500,240000,182000,82,2.5,10`
+            },
+            ims: {
+                label: "Pharma IMS Market Audit",
+                csv: `Brand_Code,Brand_Name,Therapeutic_Area,Quarter,Units_Sold,Unit_Price,Revenue_INR,YoY_Growth_Pct,Market_Share_Pct
+IMS-01,OncoVax Pro,Oncology,Q1,14200,450,6390000,18.4,24.5
+IMS-02,CardioGuard XL,Cardiology,Q1,48500,120,5820000,11.2,19.8
+IMS-03,ImmunoShield,Immunology,Q1,19800,310,6138000,22.6,21.2
+IMS-04,NeuroCalm SR,Neurology,Q1,36000,95,3420000,6.5,14.1
+IMS-05,OncoVax Pro,Oncology,Q2,15900,450,7155000,21.0,26.1
+IMS-06,CardioGuard XL,Cardiology,Q2,51200,120,6144000,12.8,20.4
+IMS-07,ImmunoShield,Immunology,Q2,22400,310,6944000,25.4,22.9
+IMS-08,NeuroCalm SR,Neurology,Q2,35100,95,3334500,4.8,13.5
+IMS-09,OncoVax Pro,Oncology,Q3,17400,460,8004000,24.2,27.8
+IMS-10,CardioGuard XL,Cardiology,Q3,53800,125,6725000,14.1,21.0
+IMS-11,ImmunoShield,Immunology,Q3,24900,315,7843500,27.9,24.3
+IMS-12,NeuroCalm SR,Neurology,Q3,37200,95,3534000,7.2,14.4`
+            }
+        };
+
+        // Global State
+        let headers = [];
+        let rows = [];
+        let numericCols = [];
+        let categoricalCols = [];
+        let activeSlicerCol = null;
+        let activeSlicerVal = 'ALL';
+
+        // Chart.js Instances
+        let smartChartInstance = null;
+        let barChartInstance = null;
+        let scatterChartInstance = null;
+        let doughnutChartInstance = null;
+
+        // =========================================================================
+        // 2. INITIALIZATION & DRAG-AND-DROP SETUP
+        // =========================================================================
+        window.onload = function () {
+            setupDragAndDrop();
+            loadPreset('hrm');
+            calculateCAGR();
+        };
+
+        function setupDragAndDrop() {
+            const dz = document.getElementById('dropZone');
+            ['dragenter', 'dragover'].forEach(evt => {
+                dz.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dz.classList.add('dropzone-active');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                dz.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dz.classList.remove('dropzone-active');
+                });
+            });
+            dz.addEventListener('drop', e => {
+                const file = e.dataTransfer.files[0];
+                if (file) processUploadedFile(file);
+            });
+        }
+
+        function toggleMobileSidebar() {
+            const sb = document.getElementById('streamlitSidebar');
+            sb.classList.toggle('hidden');
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById('toastBanner');
+            document.getElementById('toastMessage').textContent = msg;
+            banner.classList.remove('hidden');
+            setTimeout(() => banner.classList.add('hidden'), 3000);
+        }
+
+        // =========================================================================
+        // 3. DATA INGESTION & SCHEMA AUTO-DETECTION
+        // =========================================================================
+        function loadPreset(key) {
+            const preset = PRESET_DATASETS[key];
+            document.getElementById('rawDataBox').value = preset.csv;
+            document.getElementById('activeDatasetTag').textContent = preset.label;
+
+            const btnHrm = document.getElementById('btnPresetHRM');
+            const btnIms = document.getElementById('btnPresetIMS');
+            if (key === 'hrm') {
+                btnHrm.className = "w-full text-left px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-300 shadow-xs flex items-center justify-between cursor-pointer";
+                btnIms.className = "w-full text-left px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 flex items-center justify-between cursor-pointer";
+            } else {
+                btnIms.className = "w-full text-left px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-300 shadow-xs flex items-center justify-between cursor-pointer";
+                btnHrm.className = "w-full text-left px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 flex items-center justify-between cursor-pointer";
+            }
+
+            ingestFromTextBox(false);
+            showToast(`Loaded "${preset.label}"`);
+        }
+
+        function clearInputBox() {
+            document.getElementById('rawDataBox').value = '';
+            document.getElementById('rawDataBox').focus();
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) processUploadedFile(file);
+        }
+
+        function processUploadedFile(file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const csvText = XLSX.utils.sheet_to_csv(firstSheet);
+                    document.getElementById('rawDataBox').value = csvText.trim();
+                    document.getElementById('activeDatasetTag').textContent = file.name;
+                    ingestFromTextBox(true);
+                } catch (err) {
+                    showToast("Error reading file. Please upload a valid CSV or XLSX file.");
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function ingestFromTextBox(notify = true) {
+            const raw = document.getElementById('rawDataBox').value.trim();
+            if (!raw) {
+                showToast("Please paste data or choose a sample dataset first.");
+                return;
+            }
+
+            const firstLine = raw.split(/\r?\n/)[0];
+            const delimiter = firstLine.includes('\t') ? '\t' : ',';
+            const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+
+            if (lines.length < 2) {
+                showToast("Dataset requires a header row and at least 1 data row.");
+                return;
+            }
+
+            headers = lines[0].split(delimiter).map(h => h.trim().replace(/^"|"$/g, ''));
+            rows = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const cells = lines[i].split(delimiter).map(c => c.trim().replace(/^"|"$/g, ''));
+                if (cells.length === 0) continue;
+                const rowObj = {};
+                headers.forEach((h, idx) => {
+                    const val = cells[idx] !== undefined ? cells[idx] : '';
+                    const num = Number(val.replace(/[$,%]/g, ''));
+                    rowObj[h] = (val !== '' && !isNaN(num)) ? num : val;
+                });
+                rows.push(rowObj);
+            }
+
+            classifyColumns();
+            activeSlicerVal = 'ALL';
+            refreshAllModules();
+            if (notify) showToast(`Transformed ${rows.length} rows & ${headers.length} columns.`);
+        }
+
+        function classifyColumns() {
+            numericCols = [];
+            categoricalCols = [];
+
+            headers.forEach(h => {
+                let numCount = 0;
+                rows.forEach(r => {
+                    if (typeof r[h] === 'number' && !isNaN(r[h])) numCount++;
+                });
+                if (numCount > rows.length * 0.6) {
+                    numericCols.push(h);
+                } else {
+                    categoricalCols.push(h);
+                }
+            });
+
+            const preferredSlicers = ['Region', 'Therapeutic_Area', 'Role', 'Quarter', 'Department'];
+            activeSlicerCol = preferredSlicers.find(c => categoricalCols.includes(c)) || categoricalCols[1] || categoricalCols[0];
+        }
+
+        function getFilteredRows() {
+            if (!activeSlicerCol || activeSlicerVal === 'ALL') return rows;
+            return rows.filter(r => String(r[activeSlicerCol]) === String(activeSlicerVal));
+        }
+
+        function refreshAllModules() {
+            document.getElementById('rowCountBadge').textContent = `${rows.length} rows`;
+            setupSmartColumnExplorer();
+            renderExecutiveKpisAndInsights();
+            renderSlicers();
+            setupPivotControls();
+            renderPivotTable();
+            setupScatterControls();
+            renderAllCharts();
+            setupUnit3Controls();
+            renderUnit4Stats();
+            renderEditableGrid();
+        }
+
+        // =========================================================================
+        // 4. SMART COLUMN EXPLORER (MIRRORS VIDEO'S st.selectbox HISTOGRAM/BAR)
+        // =========================================================================
+        function setupSmartColumnExplorer() {
+            const sel = document.getElementById('smartColumnSelect');
+            // Default to a rich numeric column (like Actual_Revenue or Revenue_INR)
+            const defaultCol = numericCols[2] || numericCols[0] || headers[0];
+            sel.innerHTML = headers.map(h => {
+                const isNum = numericCols.includes(h);
+                return `<option value="${h}" ${h === defaultCol ? 'selected' : ''}>${h} (${isNum ? 'Numeric' : 'Category'})</option>`;
+            }).join('');
+            renderSmartColumnChart();
+        }
+
+        function renderSmartColumnChart() {
+            const data = getFilteredRows();
+            const col = document.getElementById('smartColumnSelect').value;
+            if (!col || data.length === 0) return;
+
+            const isNumeric = numericCols.includes(col);
+            const dtypeBadge = document.getElementById('detectedDtypeBadge');
+            const chartBadge = document.getElementById('smartChartBadge');
+            const chartTitle = document.getElementById('smartChartTitle');
+            const chartSub = document.getElementById('smartChartSubtitle');
+            const statsStrip = document.getElementById('smartColStatsStrip');
+
+            if (smartChartInstance) smartChartInstance.destroy();
+            const ctx = document.getElementById('smartExplorerChart').getContext('2d');
+
+            if (isNumeric) {
+                dtypeBadge.textContent = "NUMERIC (HISTOGRAM)";
+                dtypeBadge.className = "px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-100 text-indigo-800";
+                chartBadge.textContent = "is_numeric_dtype = True • Histogram";
+                chartTitle.textContent = `Distribution of ${col.replace(/_/g, ' ')}`;
+
+                const vals = data.map(r => Number(r[col])).filter(v => !isNaN(v));
+                const min = Math.min(...vals);
+                const max = Math.max(...vals);
+                const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+                const sorted = [...vals].sort((a, b) => a - b);
+                const median = sorted.length % 2 === 0
+                    ? (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2
+                    : sorted[Math.floor(sorted.length / 2)];
+
+                chartSub.textContent = `Mean: ${formatCompact(mean)} | Median: ${formatCompact(median)} | Range: ${formatCompact(min)}–${formatCompact(max)}`;
+
+                statsStrip.innerHTML = `
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                        <div class="text-[10px] text-slate-400 uppercase font-semibold">Mean</div>
+                        <div class="text-xs font-extrabold text-indigo-700 font-mono">${formatCompact(mean)}</div>
+                    </div>
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                        <div class="text-[10px] text-slate-400 uppercase font-semibold">Median</div>
+                        <div class="text-xs font-extrabold text-slate-800 font-mono">${formatCompact(median)}</div>
+                    </div>
+                `;
+
+                // Build 5 equal-width histogram bins
+                const binCount = 5;
+                const step = (max - min) / binCount || 1;
+                const binLabels = [];
+                const binCounts = new Array(binCount).fill(0);
+
+                for (let b = 0; b < binCount; b++) {
+                    const low = min + b * step;
+                    const high = min + (b + 1) * step;
+                    binLabels.push(`${formatCompact(low)}–${formatCompact(high)}`);
+                }
+
+                vals.forEach(v => {
+                    let idx = Math.floor((v - min) / step);
+                    if (idx >= binCount) idx = binCount - 1;
+                    if (idx < 0) idx = 0;
+                    binCounts[idx]++;
+                });
+
+                smartChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: binLabels,
+                        datasets: [{
+                            label: 'Frequency (Count)',
+                            data: binCounts,
+                            backgroundColor: 'rgba(79, 70, 229, 0.85)',
+                            borderColor: '#4338ca',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            barPercentage: 0.96,
+                            categoryPercentage: 0.96
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+                            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                        }
+                    }
+                });
+
+            } else {
+                dtypeBadge.textContent = "CATEGORY (BAR CHART)";
+                dtypeBadge.className = "px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-100 text-rose-800";
+                chartBadge.textContent = "is_numeric_dtype = False • Value Counts";
+                chartTitle.textContent = `Counts of ${col.replace(/_/g, ' ')}`;
+
+                const counts = {};
+                data.forEach(r => {
+                    const k = r[col] || 'Missing';
+                    counts[k] = (counts[k] || 0) + 1;
+                });
+
+                const labels = Object.keys(counts);
+                const freqs = Object.values(counts);
+                const topCat = labels.reduce((a, b) => counts[a] > counts[b] ? a : b, labels[0]);
+
+                chartSub.textContent = `${labels.length} unique categories • Mode: ${topCat} (${counts[topCat]} records)`;
+
+                statsStrip.innerHTML = `
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                        <div class="text-[10px] text-slate-400 uppercase font-semibold">Unique</div>
+                        <div class="text-xs font-extrabold text-rose-600 font-mono">${labels.length}</div>
+                    </div>
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                        <div class="text-[10px] text-slate-400 uppercase font-semibold">Top Mode</div>
+                        <div class="text-xs font-extrabold text-slate-800 truncate">${topCat}</div>
+                    </div>
+                `;
+
+                smartChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Record Count',
+                            data: freqs,
+                            backgroundColor: ['#f43f5e', '#0d9488', '#6366f1', '#f59e0b', '#0f172a', '#10b981'],
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // =========================================================================
+        // 5. EXECUTIVE KPI CARDS & AUTOMATED MANAGERIAL BRIEF
+        // =========================================================================
+        function renderExecutiveKpisAndInsights() {
+            const data = getFilteredRows();
+            const kpiGrid = document.getElementById('executiveKpiGrid');
+            const insightsList = document.getElementById('executiveInsightsList');
+            if (data.length === 0) return;
+
+            const m1 = numericCols[0] || headers[0];
+            const m2 = numericCols[1] || numericCols[0];
+            const m3 = numericCols[2] || numericCols[1] || numericCols[0];
+
+            const sum2 = data.reduce((s, r) => s + (Number(r[m2]) || 0), 0);
+            const sum3 = data.reduce((s, r) => s + (Number(r[m3]) || 0), 0);
+            const avg3 = sum3 / data.length;
+
+            kpiGrid.innerHTML = `
+                <div class="streamlit-card p-3.5 border-l-4 border-l-slate-900">
+                    <div class="text-[11px] font-semibold text-slate-500 uppercase">Active Records</div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">${data.length}</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">${headers.length} fields analyzed</div>
+                </div>
+                <div class="streamlit-card p-3.5 border-l-4 border-l-teal-500">
+                    <div class="text-[11px] font-semibold text-slate-500 uppercase truncate">Total ${m3.replace(/_/g, ' ')}</div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-teal-700 mt-1">${formatCompact(sum3)}</div>
+                    <div class="text-[11px] text-emerald-600 font-medium mt-0.5">Cumulative Sum</div>
+                </div>
+                <div class="streamlit-card p-3.5 border-l-4 border-l-indigo-500">
+                    <div class="text-[11px] font-semibold text-slate-500 uppercase truncate">Mean ${m3.replace(/_/g, ' ')}</div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1">${formatCompact(avg3)}</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Cohort Average</div>
+                </div>
+                <div class="streamlit-card p-3.5 border-l-4 border-l-rose-500">
+                    <div class="text-[11px] font-semibold text-slate-500 uppercase truncate">Total ${m2.replace(/_/g, ' ')}</div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1">${formatCompact(sum2)}</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Baseline Metric</div>
+                </div>
+            `;
+
+            const insights = [];
+            if (headers.includes('Actual_Revenue') && headers.includes('Sales_Target')) {
+                const rev = data.reduce((s, r) => s + r.Actual_Revenue, 0);
+                const tgt = data.reduce((s, r) => s + r.Sales_Target, 0);
+                const pct = ((rev / tgt) * 100).toFixed(1);
+                insights.push(`🎯 <strong>Quota Attainment:</strong> Achieved <strong>${pct}%</strong> of target (${formatCompact(rev)} vs ${formatCompact(tgt)}).`);
+                const highRisk = data.filter(r => r.Attrition_Risk >= 60);
+                insights.push(`⚠️ <strong>Attrition Risk Alert:</strong> <strong>${highRisk.length} employees</strong> flagged at high risk (≥60%), strongly correlated with low training hours.`);
+            } else if (headers.includes('Revenue_INR') && headers.includes('YoY_Growth_Pct')) {
+                const avgG = (data.reduce((s, r) => s + r.YoY_Growth_Pct, 0) / data.length).toFixed(1);
+                const topSku = [...data].sort((a, b) => b.Revenue_INR - a.Revenue_INR)[0];
+                insights.push(`📈 <strong>IMS Therapy Velocity:</strong> Portfolio expanding at <strong>+${avgG}% YoY</strong> average growth.`);
+                insights.push(`💊 <strong>Category Leader:</strong> <strong>${topSku.Brand_Name}</strong> (${topSku.Therapeutic_Area}) leads with <strong>${topSku.Market_Share_Pct}%</strong> market share.`);
+            } else {
+                const sorted = [...data].sort((a, b) => (b[m3] || 0) - (a[m3] || 0));
+                insights.push(`📊 <strong>Peak Record:</strong> Maximum <strong>${m3}</strong> is <strong>${formatCompact(sorted[0][m3])}</strong> (${sorted[0][headers[0]]}).`);
+                insights.push(`✅ <strong>Interactive Ready:</strong> Filter by slicer above or inspect any column histogram in the left sidebar.`);
+            }
+
+            insightsList.innerHTML = insights.map(i => `<div class="bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/80">${i}</div>`).join('');
+        }
+
+        // =========================================================================
+        // 6. UNIT 5: SLICERS, MULTI-CHARTS & PIVOT TABLE
+        // =========================================================================
+        function renderSlicers() {
+            const container = document.getElementById('slicerContainer');
+            const label = document.getElementById('slicerFieldLabel');
+            if (!activeSlicerCol) return;
+
+            label.textContent = `[${activeSlicerCol}]`;
+            const uniqueVals = ['ALL', ...new Set(rows.map(r => r[activeSlicerCol]))];
+
+            container.innerHTML = uniqueVals.map(val => {
+                const isActive = String(activeSlicerVal) === String(val);
+                const cls = isActive
+                    ? 'bg-rose-500 text-white border-rose-500 shadow-xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100';
+                return `<button onclick="setSlicer('${String(val).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${cls}">${val}</button>`;
+            }).join('');
+        }
+
+        function setSlicer(val) {
+            activeSlicerVal = val;
+            renderSlicers();
+            renderExecutiveKpisAndInsights();
+            renderAllCharts();
+            renderPivotTable();
+        }
+
+        function resetSlicer() {
+            setSlicer('ALL');
+        }
+
+        function setupScatterControls() {
+            const xSel = document.getElementById('scatterXSelect');
+            const ySel = document.getElementById('scatterYSelect');
+            const cols = numericCols.length >= 2 ? numericCols : headers;
+            const defaultX = cols[cols.length - 1] || cols[0];
+            const defaultY = cols[2] || cols[1] || cols[0];
+
+            xSel.innerHTML = cols.map(c => `<option value="${c}" ${c === defaultX ? 'selected' : ''}>X: ${c}</option>`).join('');
+            ySel.innerHTML = cols.map(c => `<option value="${c}" ${c === defaultY ? 'selected' : ''}>Y: ${c}</option>`).join('');
+        }
+
+        function renderAllCharts() {
+            renderSmartColumnChart();
+            renderPrimaryAndDoughnutCharts();
+            renderScatterChart();
+        }
+
+        function renderPrimaryAndDoughnutCharts() {
+            const data = getFilteredRows();
+            if (data.length === 0) return;
+
+            const groupCol = activeSlicerCol || categoricalCols[0] || headers[0];
+            const metric1 = numericCols[1] || numericCols[0];
+            const metric2 = numericCols[2] || numericCols[0];
+
+            const grouped = {};
+            data.forEach(r => {
+                const k = r[groupCol] || 'Other';
+                if (!grouped[k]) grouped[k] = { m1: 0, m2: 0 };
+                grouped[k].m1 += Number(r[metric1]) || 0;
+                grouped[k].m2 += Number(r[metric2]) || 0;
+            });
+
+            const labels = Object.keys(grouped);
+            const m1Data = labels.map(k => grouped[k].m1);
+            const m2Data = labels.map(k => grouped[k].m2);
+
+            document.getElementById('mainChartTitle').textContent = `${metric1.replace(/_/g, ' ')} vs ${metric2.replace(/_/g, ' ')} by ${groupCol}`;
+            document.getElementById('doughnutChartTitle').textContent = `${metric2.replace(/_/g, ' ')} Share (${groupCol})`;
+
+            if (barChartInstance) barChartInstance.destroy();
+            if (doughnutChartInstance) doughnutChartInstance.destroy();
+
+            barChartInstance = new Chart(document.getElementById('primaryBarChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: metric1.replace(/_/g, ' '),
+                            data: m1Data,
+                            backgroundColor: 'rgba(15, 23, 42, 0.88)',
+                            borderRadius: 6
+                        },
+                        {
+                            label: metric2.replace(/_/g, ' '),
+                            data: m2Data,
+                            backgroundColor: 'rgba(13, 148, 136, 0.88)',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } },
+                    scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+                }
+            });
+
+            doughnutChartInstance = new Chart(document.getElementById('shareDoughnutChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: m2Data,
+                        backgroundColor: ['#f43f5e', '#0d9488', '#6366f1', '#f59e0b', '#0f172a', '#10b981'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12 } } }
+                }
+            });
+        }
+
+        function renderScatterChart() {
+            const data = getFilteredRows();
+            const xCol = document.getElementById('scatterXSelect').value;
+            const yCol = document.getElementById('scatterYSelect').value;
+            if (!xCol || !yCol || data.length === 0) return;
+
+            document.getElementById('scatterChartTitle').textContent = `${xCol.replace(/_/g, ' ')} vs. ${yCol.replace(/_/g, ' ')} Correlation`;
+
+            const points = data.map(r => ({
+                x: Number(r[xCol]) || 0,
+                y: Number(r[yCol]) || 0,
+                label: r[headers[1]] || r[headers[0]]
+            }));
+
+            if (scatterChartInstance) scatterChartInstance.destroy();
+            scatterChartInstance = new Chart(document.getElementById('correlationScatterChart').getContext('2d'), {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: `${yCol} by ${xCol}`,
+                        data: points,
+                        backgroundColor: 'rgba(244, 63, 94, 0.85)',
+                        borderColor: '#be123c',
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `${ctx.raw.label}: (${formatCompact(ctx.raw.x)}, ${formatCompact(ctx.raw.y)})`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: xCol, font: { size: 11, weight: 'bold' } }, grid: { color: '#f1f5f9' } },
+                        y: { title: { display: true, text: yCol, font: { size: 11, weight: 'bold' } }, grid: { color: '#f1f5f9' } }
+                    }
+                }
+            });
+        }
+
+        function setupPivotControls() {
+            const rowSel = document.getElementById('pivotRowSelect');
+            const valSel = document.getElementById('pivotValSelect');
+            rowSel.innerHTML = (categoricalCols.length ? categoricalCols : headers)
+                .map(c => `<option value="${c}" ${c === activeSlicerCol ? 'selected' : ''}>Rows: ${c}</option>`).join('');
+            valSel.innerHTML = (numericCols.length ? numericCols : headers)
+                .map((c, i) => `<option value="${c}" ${i === 2 ? 'selected' : ''}>Values: ${c}</option>`).join('');
+        }
+
+        function renderPivotTable() {
+            const data = getFilteredRows();
+            const rowField = document.getElementById('pivotRowSelect').value;
+            const valField = document.getElementById('pivotValSelect').value;
+            const aggMethod = document.getElementById('pivotAggSelect').value;
+
+            const groups = {};
+            data.forEach(r => {
+                const key = r[rowField] || 'Unspecified';
+                if (!groups[key]) groups[key] = [];
+                groups[key].push(Number(r[valField]) || 0);
+            });
+
+            document.getElementById('pivotTableHead').innerHTML = `
+                <th class="py-2.5 px-3 rounded-tl-lg">${rowField}</th>
+                <th class="py-2.5 px-3">Count</th>
+                <th class="py-2.5 px-3">${aggMethod} of ${valField}</th>
+                <th class="py-2.5 px-3">% Share</th>
+                <th class="py-2.5 px-3 rounded-tr-lg">Sparkline</th>
+            `;
+
+            const summaryRows = Object.entries(groups).map(([key, vals]) => {
+                let aggVal = 0;
+                if (aggMethod === 'SUM') aggVal = vals.reduce((a, b) => a + b, 0);
+                else if (aggMethod === 'AVERAGE') aggVal = vals.reduce((a, b) => a + b, 0) / vals.length;
+                else if (aggMethod === 'COUNT') aggVal = vals.length;
+                else if (aggMethod === 'MAX') aggVal = Math.max(...vals);
+                return { key, count: vals.length, aggVal, vals };
+            });
+
+            const grandTotal = summaryRows.reduce((s, r) => s + r.aggVal, 0);
+
+            document.getElementById('pivotTableBody').innerHTML = summaryRows.map(r => {
+                const share = grandTotal ? ((r.aggVal / grandTotal) * 100).toFixed(1) : 0;
+                return `
+                    <tr class="hover:bg-rose-50/40 transition">
+                        <td class="py-2.5 px-3 font-semibold text-slate-800">${r.key}</td>
+                        <td class="py-2.5 px-3 text-slate-600 font-mono">${r.count}</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-900 font-mono">${formatNumber(r.aggVal)}</td>
+                        <td class="py-2.5 px-3">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-xs w-11">${share}%</span>
+                                <div class="w-20 bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                                    <div class="bg-rose-500 h-1.5 rounded-full" style="width: ${Math.min(100, share)}%"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-2 px-3">${buildInlineSparkline(r.vals)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('pivotTableFoot').innerHTML = `
+                <tr>
+                    <td class="py-2.5 px-3">Grand Total</td>
+                    <td class="py-2.5 px-3 font-mono">${data.length}</td>
+                    <td class="py-2.5 px-3 font-mono text-rose-700">${formatNumber(grandTotal)}</td>
+                    <td class="py-2.5 px-3 font-mono">100.0%</td>
+                    <td class="py-2.5 px-3 text-xs font-normal text-slate-500">Unit 5 Sparkline</td>
+                </tr>
+            `;
+        }
+
+        function buildInlineSparkline(values) {
+            if (!values || values.length < 2) return `<span class="text-[11px] text-slate-400 font-mono">Single point</span>`;
+            const w = 88, h = 22, pad = 3;
+            const min = Math.min(...values);
+            const max = Math.max(...values);
+            const range = max - min || 1;
+            const points = values.map((v, idx) => {
+                const x = pad + (idx / (values.length - 1)) * (w - pad * 2);
+                const y = h - pad - ((v - min) / range) * (h - pad * 2);
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            }).join(' ');
+            return `<svg width="${w}" height="${h}" class="overflow-visible"><polyline fill="none" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${points}" /></svg>`;
+        }
+
+        // =========================================================================
+        // 7. UNIT 3 & UNIT 4 ENGINES
+        // =========================================================================
+        function setupUnit3Controls() {
+            const keyCol = headers[0];
+            document.getElementById('lookupKeySelect').innerHTML = rows.map(r => `<option value="${r[keyCol]}">${r[keyCol]} ${r[headers[1]] ? '(' + r[headers[1]] + ')' : ''}</option>`).join('');
+            document.getElementById('lookupReturnColSelect').innerHTML = headers.map((h, idx) => `<option value="${idx}" ${idx === 2 ? 'selected' : ''}>Col ${idx + 1}: ${h}</option>`).join('');
+
+            document.getElementById('condColSelect').innerHTML = (categoricalCols.length ? categoricalCols : headers).map(c => `<option value="${c}">${c}</option>`).join('');
+            document.getElementById('condTargetSelect').innerHTML = (numericCols.length ? numericCols : headers).map(c => `<option value="${c}">${c}</option>`).join('');
+
+            populateCondValues();
+            runLookupEngine();
+        }
+
+        function runLookupEngine() {
+            const keyCol = headers[0];
+            const lookupVal = document.getElementById('lookupKeySelect').value;
+            const colIdx = parseInt(document.getElementById('lookupReturnColSelect').value, 10);
+            const targetHeader = headers[colIdx];
+            const matchedRow = rows.find(r => String(r[keyCol]) === String(lookupVal));
+
+            const lastColLetter = String.fromCharCode(64 + Math.min(26, headers.length));
+            const targetColLetter = String.fromCharCode(65 + Math.min(25, colIdx));
+
+            document.getElementById('vlookupFormulaText').textContent = `=IFERROR(VLOOKUP("${lookupVal}", A2:${lastColLetter}${rows.length + 1}, ${colIdx + 1}, FALSE), "Not Found")`;
+            document.getElementById('indexMatchFormulaText').textContent = `=INDEX(${targetColLetter}2:${targetColLetter}${rows.length + 1}, MATCH("${lookupVal}", A2:A${rows.length + 1}, 0))`;
+
+            const resEl = document.getElementById('lookupResultValue');
+            if (matchedRow) {
+                const rawVal = matchedRow[targetHeader];
+                resEl.textContent = typeof rawVal === 'number' ? formatNumber(rawVal) : rawVal;
+            } else {
+                resEl.textContent = "#N/A";
+            }
+        }
+
+        function populateCondValues() {
+            const col = document.getElementById('condColSelect').value;
+            const uniqueVals = [...new Set(rows.map(r => r[col]))];
+            document.getElementById('condValSelect').innerHTML = uniqueVals.map(v => `<option value="${v}">${v}</option>`).join('');
+            runConditionalEngine();
+        }
+
+        function runConditionalEngine() {
+            const critCol = document.getElementById('condColSelect').value;
+            const critVal = document.getElementById('condValSelect').value;
+            const targetCol = document.getElementById('condTargetSelect').value;
+
+            const matching = rows.filter(r => String(r[critCol]) === String(critVal));
+            const sum = matching.reduce((s, r) => s + (Number(r[targetCol]) || 0), 0);
+            const count = matching.length;
+            const avg = count ? sum / count : 0;
+
+            const critLetter = String.fromCharCode(65 + Math.max(0, headers.indexOf(critCol)));
+            const targLetter = String.fromCharCode(65 + Math.max(0, headers.indexOf(targetCol)));
+
+            document.getElementById('sumifsFormulaText').textContent = `=SUMIFS(${targLetter}2:${targLetter}${rows.length + 1}, ${critLetter}2:${critLetter}${rows.length + 1}, "${critVal}")`;
+            document.getElementById('sumifsResult').textContent = formatCompact(sum);
+            document.getElementById('averageifsResult').textContent = formatCompact(avg);
+            document.getElementById('countifsResult').textContent = count;
+        }
+
+        function renderUnit4Stats() {
+            document.getElementById('statsTableBody').innerHTML = numericCols.map(col => {
+                const vals = rows.map(r => Number(r[col])).filter(v => !isNaN(v)).sort((a, b) => a - b);
+                if (vals.length === 0) return '';
+                const n = vals.length;
+                const mean = vals.reduce((a, b) => a + b, 0) / n;
+                const median = n % 2 === 0 ? (vals[n / 2 - 1] + vals[n / 2]) / 2 : vals[Math.floor(n / 2)];
+                const variance = n > 1 ? vals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (n - 1) : 0;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-semibold text-slate-800">${col}</td>
+                        <td class="py-2.5 px-3 font-mono text-teal-700 font-bold">${formatNumber(mean)}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-700">${formatNumber(median)}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-600">${formatNumber(Math.sqrt(variance))}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-500">${formatNumber(vals[0])}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-500">${formatNumber(vals[n - 1])}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('watchWindowList').innerHTML = numericCols.slice(0, 3).map(col => {
+                const colLetter = String.fromCharCode(65 + headers.indexOf(col));
+                const total = rows.reduce((s, r) => s + (Number(r[col]) || 0), 0);
+                return `
+                    <div class="flex items-center justify-between bg-slate-800 px-3 py-2 rounded-lg border border-slate-700">
+                        <div>
+                            <div class="text-[10px] text-slate-400">Sheet1!$${colLetter}$${rows.length + 2} • ${col}</div>
+                            <div class="text-emerald-300 text-[11px]">=SUM(${colLetter}2:${colLetter}${rows.length + 1})</div>
+                        </div>
+                        <div class="text-sm font-bold text-white">${formatCompact(total)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function calculateCAGR() {
+            const start = parseFloat(document.getElementById('cagrStart').value);
+            const end = parseFloat(document.getElementById('cagrEnd').value);
+            const years = parseFloat(document.getElementById('cagrYears').value);
+            const out = document.getElementById('cagrOutput');
+            if (start > 0 && end > 0 && years > 0) {
+                const cagr = (Math.pow(end / start, 1 / years) - 1) * 100;
+                out.textContent = `${cagr.toFixed(2)}%`;
+            } else {
+                out.textContent = "Invalid";
+            }
+        }
+
+        // =========================================================================
+        // 8. UNITS 1-2: TEXT HYGIENE & INTERACTIVE CONDITIONAL FORMATTING GRID
+        // =========================================================================
+        function applyTextHygiene(mode) {
+            rows.forEach(r => {
+                categoricalCols.forEach(col => {
+                    if (typeof r[col] === 'string') {
+                        let val = r[col];
+                        if (mode === 'TRIM') val = val.replace(/\s+/g, ' ').trim();
+                        if (mode === 'UPPER') val = val.toUpperCase();
+                        if (mode === 'PROPER') val = val.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+                        r[col] = val;
+                    }
+                });
+            });
+            refreshAllModules();
+            showToast(`Applied =${mode}() formula across text columns.`);
+        }
+
+        function renderEditableGrid() {
+            const cfMode = document.getElementById('condFormatMode').value;
+            const colStats = {};
+            numericCols.forEach(col => {
+                const vals = rows.map(r => Number(r[col])).filter(v => !isNaN(v));
+                colStats[col] = { min: Math.min(...vals), max: Math.max(...vals) };
+            });
+
+            document.getElementById('editableGridHead').innerHTML = `<tr><th class="py-2.5 px-3 bg-slate-800 text-slate-400 font-mono w-10">#</th>` +
+                headers.map(h => `<th class="py-2.5 px-3 font-semibold whitespace-nowrap">${h}</th>`).join('') + `</tr>`;
+
+            document.getElementById('editableGridBody').innerHTML = rows.map((r, rIdx) => {
+                const cellsHtml = headers.map(h => {
+                    const val = r[h];
+                    let style = '';
+                    let badge = '';
+
+                    if (cfMode !== 'none' && numericCols.includes(h) && typeof val === 'number') {
+                        const { min, max } = colStats[h];
+                        const ratio = max > min ? (val - min) / (max - min) : 0.5;
+                        if (cfMode === 'heatmap') {
+                            if (ratio >= 0.75) { style = 'background-color: #dcfce7; color: #166534; font-weight: 600;'; badge = '🟢 '; }
+                            else if (ratio <= 0.25) { style = 'background-color: #fee2e2; color: #991b1b; font-weight: 600;'; badge = '🔴 '; }
+                            else { badge = '🟡 '; }
+                        } else if (cfMode === 'topbottom') {
+                            if (ratio >= 0.8) style = 'background-color: #ccfbf1; color: #115e59; font-weight: 700;';
+                            if (ratio <= 0.2) style = 'background-color: #fef3c7; color: #92400e; font-weight: 700;';
+                        }
+                    }
+
+                    return `<td contenteditable="true" onblur="handleCellEdit(${rIdx}, '${h}', this.innerText)" style="${style}" class="py-2 px-3 whitespace-nowrap outline-none focus:bg-rose-50 focus:ring-1 focus:ring-rose-500 transition">${badge}${val}</td>`;
+                }).join('');
+                return `<tr class="hover:bg-slate-50"><td class="py-2 px-3 bg-slate-50 text-slate-400 font-mono text-center">${rIdx + 1}</td>${cellsHtml}</tr>`;
+            }).join('');
+        }
+
+        function handleCellEdit(rowIndex, header, newText) {
+            const cleaned = newText.replace(/^[🟢🟡🔴]\s*/, '').trim();
+            const num = Number(cleaned.replace(/[$,%]/g, ''));
+            rows[rowIndex][header] = (cleaned !== '' && !isNaN(num)) ? num : cleaned;
+            refreshAllModules();
+            showToast(`Updated [${header}, Row ${rowIndex + 1}] & recalculated visuals.`);
+        }
+
+        // =========================================================================
+        // 9. TABS, EXPORT, YOUTUBE MODAL & QR MODAL
+        // =========================================================================
+        function switchTab(tabId) {
+            const tabs = ['tab-visuals', 'tab-unit3', 'tab-unit4', 'tab-unit12'];
+            tabs.forEach(t => {
+                document.getElementById(t).classList.add('hidden');
+                const btn = document.getElementById('btn-' + t);
+                btn.className = "px-4 py-3.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center gap-2";
+                btn.querySelector('span').className = "px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold";
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.className = "tab-active px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition cursor-pointer flex items-center gap-2";
+            activeBtn.querySelector('span').className = "px-1.5 py-0.5 rounded bg-rose-500 text-white text-[10px] font-bold";
+
+            if (tabId === 'tab-visuals') renderAllCharts();
+        }
+
+        function exportToExcel() {
+            if (rows.length === 0) return;
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "HRM_Pharma_Insights");
+            XLSX.writeFile(wb, "Excel_for_Managers_MBA_Studio.xlsx");
+            showToast("Exported Excel workbook (.xlsx)");
+        }
+
+        function openVideoModal() {
+            document.getElementById('youtubePlayerFrame').src = "https://www.youtube.com/embed/YOfXlHKbBYQ?autoplay=1";
+            document.getElementById('videoModal').classList.remove('hidden');
+        }
+
+        function closeVideoModal() {
+            document.getElementById('youtubePlayerFrame').src = "";
+            document.getElementById('videoModal').classList.add('hidden');
+        }
+
+        function openQRModal() {
+            const modal = document.getElementById('qrModal');
+            const urlInput = document.getElementById('qrUrlInput');
+            const localHint = document.getElementById('localFileHint');
+            const href = window.location.href;
+            if (!urlInput.value) urlInput.value = href;
+            if (href.startsWith('file://')) localHint.classList.remove('hidden');
+            else localHint.classList.add('hidden');
+            modal.classList.remove('hidden');
+            regenerateQR();
+        }
+
+        function closeQRModal() {
+            document.getElementById('qrModal').classList.add('hidden');
+        }
+
+        function regenerateQR() {
+            const container = document.getElementById('qrcodeContainer');
+            const url = document.getElementById('qrUrlInput').value.trim() || window.location.href;
+            container.innerHTML = '';
+            new QRCode(container, {
+                text: url,
+                width: 192,
+                height: 192,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function formatNumber(num) {
+            if (typeof num !== 'number' || isNaN(num)) return num;
+            return Number.isInteger(num) ? num.toLocaleString('en-IN') : num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        }
+
+        function formatCompact(num) {
+            if (typeof num !== 'number' || isNaN(num)) return num;
+            if (Math.abs(num) >= 10000000) return (num / 10000000).toFixed(2) + ' Cr';
+            if (Math.abs(num) >= 100000) return (num / 100000).toFixed(2) + ' L';
+            if (Math.abs(num) >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return formatNumber(num);
+        }
+    </script>
+</body>
+</html>
