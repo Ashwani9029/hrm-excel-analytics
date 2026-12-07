@@ -1541,6 +1541,13 @@ IMS-12,NeuroCalm SR,Neurology,Q3,37200,95,3534000,7.2,14.4`
 
         function getCleanPublicUrl() {
       const rawUrl = window.location.href;
+      // Catch about:srcdoc (Streamlit iframe), file://, localhost, or ~/+/ internal paths
+      if (!rawUrl.startsWith('http') || rawUrl.includes('localhost') || rawUrl.includes('/~/+/')) {
+        return 'https://ashwanihrmanalytics.streamlit.app/';
+      }
+      return rawUrl.split('?')[0].split('#')[0];
+    } {
+      const rawUrl = window.location.href;
       if (rawUrl.startsWith('file://') || rawUrl.includes('localhost') || rawUrl.includes('/~/+/')) {
         return 'https://ashwanihrmanalytics.streamlit.app/';
       }
