@@ -1539,71 +1539,23 @@ IMS-12,NeuroCalm SR,Neurology,Q3,37200,95,3534000,7.2,14.4`
             document.getElementById('videoModal').classList.add('hidden');
         }
 
-        function getCleanPublicUrl() {
-      const rawUrl = window.location.href;
-      // Catch about:srcdoc (Streamlit iframe), file://, localhost, or ~/+/ internal paths
-      if (!rawUrl.startsWith('http') || rawUrl.includes('localhost') || rawUrl.includes('/~/+/')) {
-        return 'https://ashwanihrmanalytics.streamlit.app/';
-      }
-      return rawUrl.split('?')[0].split('#')[0];
-    } {
-      const rawUrl = window.location.href;
-      if (rawUrl.startsWith('file://') || rawUrl.includes('localhost') || rawUrl.includes('/~/+/')) {
-        return 'https://ashwanihrmanalytics.streamlit.app/';
-      }
-      return rawUrl.split('?')[0].split('#')[0];
-    }
+        function openQRModal() {
+            const modal = document.getElementById('qrModal');
+            const urlInput = document.getElementById('qrUrlInput');
+            const localHint = document.getElementById('localFileHint');
+            const href = window.location.href;
+            if (!urlInput.value) urlInput.value = href;
+            if (href.startsWith('file://')) localHint.classList.remove('hidden');
+            else localHint.classList.add('hidden');
+            modal.classList.remove('hidden');
+            regenerateQR();
+        }
 
-   function getCleanPublicUrl() {
-      const rawUrl = window.location.href;
-      if (rawUrl.startsWith('file://') || rawUrl.includes('localhost') || rawUrl.includes('/~/+/')) {
-        return 'https://ashwanihrmanalytics.streamlit.app/';
-      }
-      return rawUrl.split('?')[0].split('#')[0];
-    }
+        function closeQRModal() {
+            document.getElementById('qrModal').classList.add('hidden');
+        }
 
-    function openQRModal() {
-      const modal = document.getElementById('qrModal');
-      const urlInput = document.getElementById('qrUrlInput');
-      const localHint = document.getElementById('localFileHint');
-      const href = getCleanPublicUrl();
-
-      urlInput.value = href;
-      if (window.location.href.startsWith('file://')) localHint.classList.remove('hidden');
-      else localHint.classList.add('hidden');
-      modal.classList.remove('hidden');
-      regenerateQR();
-    }
-
-    function closeQRModal() {
-      document.getElementById('qrModal').classList.add('hidden');
-    }
-
-    function regenerateQR() {
-      const container = document.getElementById('qrcodeContainer');
-      const url = document.getElementById('qrUrlInput').value.trim() || getCleanPublicUrl();
-      container.innerHTML = '';
-      new QRCode(container, {
-        text: url,
-        width: 220,
-        height: 220,
-        colorDark: "#0f172a",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    } {
-      const container = document.getElementById('qrcodeContainer');
-      const url = document.getElementById('qrUrlInput').value.trim() || getCleanPublicUrl();
-      container.innerHTML = '';
-      new QRCode(container, {
-        text: url,
-        width: 220,
-        height: 220,
-        colorDark: "#0f172a",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    }{
+        function regenerateQR() {
             const container = document.getElementById('qrcodeContainer');
             const url = document.getElementById('qrUrlInput').value.trim() || window.location.href;
             container.innerHTML = '';
