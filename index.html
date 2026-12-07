@@ -1543,7 +1543,14 @@ IMS-12,NeuroCalm SR,Neurology,Q3,37200,95,3534000,7.2,14.4`
             const modal = document.getElementById('qrModal');
             const urlInput = document.getElementById('qrUrlInput');
             const localHint = document.getElementById('localFileHint');
-            const href = window.location.href;
+            const href = function getCleanPublicUrl() {
+  const rawUrl = window.location.href;
+  // Never encode local PC paths or Streamlit internal ~/+/ iframe paths
+  if (rawUrl.startsWith('file://') || rawUrl.includes('localhost') || rawUrl.includes('/~/+/')) {
+    return 'https://ashwanihrmanalytics.streamlit.app/'; 
+  }
+  return rawUrl.split('?')[0].split('#')[0];
+};
             if (!urlInput.value) urlInput.value = href;
             if (href.startsWith('file://')) localHint.classList.remove('hidden');
             else localHint.classList.add('hidden');
